@@ -1,0 +1,90 @@
+// Verilog stimulus file for LDPC
+// ECEN 475-502 Lab 3 - Part 2
+// Please do not create a module in this file.
+
+// Required Test Vectors with Display Statements
+
+initial
+begin
+    // Initialize all inputs to zero
+    A[5:0] = 6'b000000;
+    B[5:0] = 6'b000000;
+    Ctrl[1:0] = 2'b00;
+    io_GND = 1'b0;
+    io_VDD = 1'b1;
+
+    // Display header
+    $display("==============================================================================");
+    $display("LDPC Controller Simulation Results");
+    $display("==============================================================================");
+    $display("Time(ns) | A[5:0] | B[5:0] | Ctrl[1:0] | S[5:0] | Description");
+    $display("---------|--------|--------|-----------|--------|-----------------------------");
+
+    // Wait for initialization to settle
+    #10;
+    $display("  %0t     | %b | %b | %b        | %b | Initial : All inputs zero",
+             $time, A, B, Ctrl, S);
+
+    //==========================================================================
+    // Test Case i: A = 110010, B = 000110, Ctrl = 00 (Adder)
+    //==========================================================================
+    #10 A[5:0] = 6'b110010;
+        B[5:0] = 6'b000110;
+        Ctrl[1:0] = 2'b00;
+
+    #1;  // Small delay to allow output to stabilize
+    $display("  %0t     | %b | %b | %b        | %b | Test i  : Adder (A+B)",
+             $time, A, B, Ctrl, S);
+
+    //==========================================================================
+    // Test Case ii: A = 000101, B = 000000, Ctrl = 01 (VNU)
+    //==========================================================================
+    #10 A[5:0] = 6'b000101;
+        B[5:0] = 6'b000000;
+        Ctrl[1:0] = 2'b01;
+
+    #1;  // Small delay to allow output to stabilize
+    $display("  %0t     | %b | %b | %b        | %b | Test ii : VNU encode A[2:0]",
+             $time, A, B, Ctrl, S);
+
+    //==========================================================================
+    // Test Case iii: A = 100101, B = 000000, Ctrl = 10 (CNU)
+    //==========================================================================
+    #10 A[5:0] = 6'b100101;
+        B[5:0] = 6'b000000;
+        Ctrl[1:0] = 2'b10;
+
+    #1;  // Small delay to allow output to stabilize
+    $display("  %0t     | %b | %b | %b        | %b | Test iii: CNU syndrome",
+             $time, A, B, Ctrl, S);
+
+    //==========================================================================
+    // Test Case iv: A = 111010, B = 110000, Ctrl = 11 (XOR)
+    //==========================================================================
+    #10 A[5:0] = 6'b111010;
+        B[5:0] = 6'b110000;
+        Ctrl[1:0] = 2'b11;
+
+    #1;  // Small delay to allow output to stabilize
+    $display("  %0t     | %b | %b | %b        | %b | Test iv : XOR (A^B)",
+             $time, A, B, Ctrl, S);
+
+    //==========================================================================
+    // Display Footer and Analysis
+    //==========================================================================
+    #10;
+    $display("==============================================================================");
+    $display("");
+    $display("Expected Results:");
+    $display("-----------------");
+    $display("Initial :  Output all zero");
+    $display("Test i  :  110010 + 000110 = 111000 (50 + 6 = 56)");
+    $display("Test ii :  VNU(000101) = 101110");
+    $display("Test iii:  CNU(100101) = 000000");
+    $display("Test iv :  111010 XOR 110000 = 001010");
+    $display("==============================================================================");
+
+    // End simulation
+    #10 $finish;
+
+end
